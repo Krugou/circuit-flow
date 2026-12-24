@@ -1,4 +1,5 @@
 import { isLevel, type Level, type Shape } from './game.ts'
+import { detectLang, type Lang } from './i18n.ts'
 
 export const SIZES = [4, 5, 6, 8, 10, 12]
 
@@ -9,10 +10,11 @@ export interface Settings {
   timed: boolean
   sound: boolean
   solved: number
+  lang: Lang
 }
 
 const PREFIX = 'circuit-flow:'
-const DEFAULTS: Settings = {
+const DEFAULTS: Omit<Settings, 'lang'> = {
   shape: 'square', size: 4, moves: true, timed: false, sound: true, solved: 0,
 }
 
@@ -33,7 +35,7 @@ function write(key: string, value: unknown): void {
 }
 
 export function loadSettings(): Settings {
-  const s = { ...DEFAULTS, ...(read('settings') as Partial<Settings> | null) }
+  const s = { ...DEFAULTS, lang: detectLang(), ...(read('settings') as Partial<Settings> | null) }
   return {
     shape: s.shape === 'hex' ? 'hex' : 'square',
     size: SIZES.includes(s.size) ? s.size : DEFAULTS.size,
@@ -41,6 +43,7 @@ export function loadSettings(): Settings {
     timed: Boolean(s.timed),
     sound: Boolean(s.sound),
     solved: Number.isInteger(s.solved) && s.solved >= 0 ? s.solved : 0,
+    lang: s.lang === 'fi' ? 'fi' : 'en',
   }
 }
 

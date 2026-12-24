@@ -13,10 +13,12 @@
 - `src/board.ts`: SVG rendering and tile input.
 - `src/main.ts`: game state, header and controls.
 - `src/audio.ts`: Web Audio sounds. `src/store.ts`: `localStorage`.
+- `src/i18n.ts`: all English and Finnish text.
 
 ## Rules to keep
 
 - Levels are generated solved (a spanning tree over the board), then scrambled, so every level is solvable. Keep the test that proves it.
 - Keep Vite's `base: './'`; the site is served from a subpath.
+- Every user-facing string, including ARIA labels and tooltips, goes in `src/i18n.ts` in both languages.
 - No game engine or UI framework. Runtime dependencies are limited to the bundled font.
 - Local imports use the `.ts` extension so that Node can run the tests without a build step.

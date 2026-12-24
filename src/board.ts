@@ -1,4 +1,5 @@
 import { degree, isTarget, neighbour, sidesOf, type Level } from './game.ts'
+import { t } from './i18n.ts'
 
 const NS = 'http://www.w3.org/2000/svg'
 const HEX_R = 100 / Math.sqrt(3) // Corner radius of a hex 100 units wide.
@@ -110,7 +111,6 @@ export class Board {
   /** Reflect turns and power. `dist` is the step count from the source, or -1. */
   update(dist: number[]): void {
     const unit = 360 / sidesOf(this.level.shape)
-    const names = { source: 'power source', target: 'target', wire: 'wire' }
     this.tiles.forEach((tile, i) => {
       this.rotors[i].style.transform = `rotate(${this.level.turns[i] * unit}deg)`
       const on = dist[i] >= 0
@@ -121,7 +121,7 @@ export class Board {
       const row = Math.floor(i / this.level.cols) + 1
       tile.setAttribute(
         'aria-label',
-        `Row ${row}, column ${(i % this.level.cols) + 1}: ${names[kind]}, ${on ? 'powered' : 'no power'}`,
+        `${t('row')} ${row}, ${t('column')} ${(i % this.level.cols) + 1}: ${t(kind)}, ${t(on ? 'powered' : 'dead')}`,
       )
     })
   }

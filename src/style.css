@@ -170,7 +170,7 @@ button[aria-pressed='true']::before {
 #next:focus-visible { outline-color: var(--bg); }
 
 /* Phones and narrow windows: three rows of full-width controls. */
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   h1 { padding: 0 14px; font-size: 14px; font-stretch: 100%; }
   dl div { min-width: 0; padding: 9px 11px 10px; }
   dt { font-size: 10px; }
@@ -197,6 +197,12 @@ button[aria-pressed='true']::before {
   .group > *, .actions #next, .actions #reset { height: 42px; padding: 0 9px; flex: auto; }
   output { min-width: 48px; }
   .actions { flex: 1; }
+}
+@media (max-height: 480px) and (min-width: 560px) and (max-width: 780px) {
+  .group > *, .actions #next, .actions #reset { padding: 0 5px; font-size: 11px; }
+  button[aria-pressed]::before { margin-right: 5px; }
+  output { min-width: 40px; }
+  #smaller, #larger { min-width: 26px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

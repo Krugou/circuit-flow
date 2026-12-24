@@ -3,6 +3,7 @@ import './style.css'
 import * as audio from './audio.ts'
 import { Board } from './board.ts'
 import { createLevel, par, targetCount, trace, type Level, type Shape } from './game.ts'
+import { completeText, setLang, t } from './i18n.ts'
 import { loadLevel, loadSettings, saveLevel, saveSettings, SIZES } from './store.ts'
 
 const $ = <T extends Element = HTMLElement>(id: string): T =>
@@ -51,9 +52,7 @@ function refresh(played: boolean): void {
   }
   lit = count.lit
   $('lit').textContent = `${count.lit}/${count.total}`
-  $('status').textContent = won
-    ? `Circuit complete in ${level.moves} ${level.moves === 1 ? 'move' : 'moves'}.`
-    : ''
+  $('status').textContent = won ? completeText(level.moves) : ''
   readouts()
 }
 
@@ -70,11 +69,13 @@ function readouts(): void {
   $('time').textContent = clock(level.elapsed)
   $('moves-box').hidden = !settings.moves
   $('time-box').hidden = !settings.timed
-  $('next').textContent = solved ? 'Next circuit' : 'New circuit'
+  $('next').textContent = t(solved ? 'nextCircuit' : 'newCircuit')
   $<HTMLButtonElement>('reset').disabled = level.moves === 0 || solved
 }
 
 function controls(): void {
+  setLang(settings.lang)
+  $('lang').textContent = settings.lang === 'fi' ? 'EN' : 'FI'
   for (const shape of ['square', 'hex'] as Shape[]) {
     $(shape).setAttribute('aria-pressed', String(settings.shape === shape))
   }
@@ -121,6 +122,10 @@ $('timer').onclick = () => change({ timed: !settings.timed })
 $('sound').onclick = () => {
   change({ sound: !settings.sound })
   audio.click()
+}
+$('lang').onclick = () => {
+  change({ lang: settings.lang === 'fi' ? 'en' : 'fi' })
+  refresh(false) // Tile labels and the status line are translated too.
 }
 $('next').onclick = newLevel
 $('reset').onclick = () =>
