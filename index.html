@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0c0b" />
+    <meta name="description" content="Rotate the tiles, route the current, light every target. A calm circuit puzzle on square and hex grids." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Circuit Flow</title>
+  </head>
+  <body>
+    <header>
+      <h1>Circuit Flow</h1>
+      <dl>
+        <div><dt>Level</dt><dd id="level">1</dd></div>
+        <div class="lit"><dt>Lit</dt><dd id="lit">0/0</dd></div>
+        <div id="moves-box"><dt>Moves</dt><dd><span id="moves">0</span><small id="par"></small></dd></div>
+        <div id="time-box" hidden><dt>Time</dt><dd id="time">0:00</dd></div>
+      </dl>
+    </header>
+
+    <main>
+      <svg id="board" role="group" aria-label="Circuit board. Arrow keys move, Enter turns a tile, Shift+Enter turns it back."></svg>
+      <p id="status" role="status" class="sr"></p>
+    </main>
+
+    <footer>
+      <div class="group" role="group" aria-label="Tile shape">
+        <button id="square" type="button">Square</button>
+        <button id="hex" type="button">Hex</button>
+      </div>
+      <div class="group" role="group" aria-label="Board size">
+        <button id="smaller" type="button" aria-label="Smaller board">−</button>
+        <output id="size" aria-live="polite">4×4</output>
+        <button id="larger" type="button" aria-label="Larger board">+</button>
+      </div>
+      <div class="group" role="group" aria-label="Options">
+        <button id="count" type="button" title="Show the move counter">Moves</button>
+        <button id="timer" type="button" title="Off is chill mode: no clock">Timer</button>
+        <button id="sound" type="button">Sound</button>
+      </div>
+      <div class="group actions">
+        <button id="reset" type="button">Reset</button>
+        <button id="next" type="button">New circuit</button>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

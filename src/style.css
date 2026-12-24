@@ -1,0 +1,204 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0c0b;
+  --plate: #131513;
+  --line: #2b2f2b;
+  --dead: #535b53;
+  --dim: #8d968d;
+  --text: #e3e8e2;
+  --green: #4dff88;
+  --amber: #ffb02e;
+  --cyan: #45e3ff;
+}
+
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+
+body {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Martian Mono Variable', ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  font-stretch: 75%;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Header */
+header {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+h1 {
+  align-self: center;
+  padding: 0 20px;
+  font-size: 18px;
+  font-weight: 800;
+  font-stretch: 112%;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+dl { display: flex; }
+dl div {
+  min-width: 84px;
+  padding: 11px 16px 12px;
+  border-left: 1px solid var(--line);
+}
+dt { color: var(--dim); font-size: 11px; }
+dd { margin-top: 5px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+dd small { color: var(--dim); font-size: 12px; font-weight: 500; }
+.lit dd { transition: color 0.3s 0.2s; }
+.solved .lit dd { color: var(--cyan); }
+
+/* Board */
+main {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2.5vmin, 28px);
+}
+#board { width: 100%; height: 100%; min-height: 0; overflow: visible; }
+
+.plate { fill: var(--plate); stroke: #222622; stroke-width: 1; }
+.hit { fill: transparent; stroke: transparent; stroke-width: 2; transition: stroke 0.12s; }
+.tile { cursor: pointer; outline: none; }
+.tile:focus-visible .hit { stroke: var(--text); stroke-width: 3; }
+.press { transition: transform 0.16s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.tile:active .press { transform: scale(0.9); transition-duration: 0.05s; }
+.rotor { transition: transform 0.19s cubic-bezier(0.25, 1.35, 0.45, 1); }
+
+.rotor path { fill: none; }
+.core { stroke: var(--dead); stroke-width: 9; }
+.hub { fill: var(--dead); }
+.halo { stroke: var(--green); stroke-width: 18; opacity: 0; }
+.halo.wide { stroke-width: 32; }
+.bulb { fill: var(--plate); stroke: var(--dim); stroke-width: 6; }
+.aura { fill: var(--cyan); opacity: 0; }
+
+/* Power arrives after --d, but a broken connection goes dark at once. */
+.core, .hub, .halo, .bulb, .aura { transition: 0.08s linear; transition-property: stroke, fill, opacity; }
+.on :is(.core, .hub, .halo, .bulb, .aura) { transition-duration: 0.14s; transition-delay: var(--d); }
+.on .core { stroke: var(--green); }
+.on .hub { fill: var(--green); }
+.on .halo { opacity: 0.2; }
+.on .halo.wide { opacity: 0.09; }
+.on .bulb { fill: var(--cyan); stroke: var(--cyan); }
+.on .aura { opacity: 0.22; }
+
+.block { fill: var(--amber); }
+.bolt { fill: var(--bg); }
+.source .aura { fill: var(--amber); animation: breathe 3.2s ease-in-out infinite; }
+
+.won .tile { cursor: default; }
+.won .tile:active .press { transform: none; }
+.won .press { animation: surge 0.5s ease-out calc(var(--d) + 0.16s) both; }
+
+@keyframes breathe { 0%, 100% { opacity: 0.14; } 50% { opacity: 0.32; } }
+@keyframes surge { 0%, 100% { transform: none; } 35% { transform: scale(1.09); filter: brightness(1.5); } }
+
+@media (hover: hover) {
+  #board:not(.won) .tile:hover .hit { stroke: var(--dead); }
+  button:not(:disabled):hover { background: #1c1f1c; color: var(--text); }
+  #next:hover { background: #fff; color: var(--bg); }
+  .solved #next:hover { background: #9bffbd; }
+}
+
+/* Controls */
+footer {
+  display: flex;
+  border-top: 1px solid var(--line);
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.group { display: flex; border-right: 1px solid var(--line); }
+.actions { margin-left: auto; border-right: 0; border-left: 1px solid var(--line); }
+button, output {
+  min-width: 48px;
+  height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: none;
+  color: var(--dim);
+  font: inherit;
+  white-space: nowrap;
+}
+button { cursor: pointer; transition: background 0.12s, color 0.12s; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
+button:disabled { color: #4b524b; cursor: default; }
+output { display: grid; place-items: center; min-width: 72px; padding: 0; color: var(--text); }
+#smaller, #larger { font-size: 17px; }
+
+/* On/off reads from the lamp as well as the text colour. */
+button[aria-pressed]::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border: 1px solid currentColor;
+}
+button[aria-pressed='true'] { color: var(--text); }
+button[aria-pressed='true']::before {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+#next { min-width: 140px; background: var(--text); color: var(--bg); font-weight: 700; }
+.solved #next { background: var(--green); }
+#next:focus-visible { outline-color: var(--bg); }
+
+/* Phones and narrow windows: three rows of full-width controls. */
+@media (max-width: 860px) {
+  h1 { padding: 0 14px; font-size: 14px; font-stretch: 100%; }
+  dl div { min-width: 0; padding: 9px 11px 10px; }
+  dt { font-size: 10px; }
+  dd { font-size: 14px; }
+  dd small { font-size: 11px; }
+  footer { display: grid; grid-template-columns: 1fr 1fr; }
+  .group { border: 0; border-bottom: 1px solid var(--line); }
+  .group:first-child { border-right: 1px solid var(--line); }
+  .group:nth-child(n + 3) { grid-column: 1 / -1; }
+  .actions { margin: 0; border: 0; }
+  .group > * { flex: 1; min-width: 0; padding: 0 6px; height: 46px; }
+  .actions #next { flex: 2; height: 52px; }
+  .actions #reset { height: 52px; }
+}
+@media (max-width: 400px) {
+  h1 { white-space: normal; line-height: 1.05; }
+}
+/* Landscape phones: keep the controls to one compact row. */
+@media (max-height: 480px) and (min-width: 560px) {
+  dl div { display: flex; align-items: baseline; gap: 8px; padding: 7px 11px; }
+  dd { margin: 0; }
+  footer { display: flex; }
+  .group, .group:first-child { border: 0; border-right: 1px solid var(--line); }
+  .group > *, .actions #next, .actions #reset { height: 42px; padding: 0 9px; flex: auto; }
+  output { min-width: 48px; }
+  .actions { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before { animation: none !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}
